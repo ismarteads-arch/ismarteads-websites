@@ -1,0 +1,6 @@
+# Never commit server secrets or local databases
+**/app/config.php
+**/*.sqlite
+**/*.sqlite3
+**/dev-router.php
+.env

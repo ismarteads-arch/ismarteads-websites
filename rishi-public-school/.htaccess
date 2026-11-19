@@ -1,0 +1,59 @@
+# Rishi Public School – Apache / LiteSpeed (Hostinger) configuration
+Options -Indexes
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Pass the API key header through to PHP (needed on some Apache/LiteSpeed setups)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Force HTTPS + www (remove these 3 lines while testing on a temporary domain)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.rishipublicschool.in/$1 [L,R=301]
+
+# Block private folders
+RewriteRule ^(app|storage)(/|$) - [F,L]
+
+# Old Wix URLs -> new pages (keeps Google rankings)
+RewriteRule ^facilty/?$ /facilities.html [L,R=301]
+RewriteRule ^(about-school|academic-approach|child-safety|mandatory-documents|rules-and-regulations|admissions|pre-school|primary-school|middle-school|news-and-events|contact|gallery|reviews)/?$ /$1.html [L,R=301]
+RewriteRule ^index\.html$ / [L,R=301]
+
+# News & Events detail pages: /news/<slug>
+RewriteRule ^news/([a-z0-9-]+)/?$ news-item.php?slug=$1 [L,QSA]
+
+# SEO files generated from the database
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^robots\.txt$ robots.php [L]
+
+# Public URLs stay .html; served by the matching .php page
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^(.+)\.html$ $1.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<FilesMatch "\.(sqlite|md|py|sh|log)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>
